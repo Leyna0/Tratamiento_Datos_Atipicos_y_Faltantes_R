@@ -1,0 +1,11 @@
+\section{Resultados de ejecución}
+Se procesaron 100000 registros de sensores. Little: $p=0e+00$. Modelo logístico (temperatura): $p=0e+00$.
+Se rechaza MCAR al nivel 0,05; esto no demuestra MAR frente a MNAR.
+Se identificaron 377 atípicos de PM2.5. Los límites MAD fueron 9.85 y 41.91.
+\begin{center}\begin{tabular}{lrrr}\toprule Método & Observados & Media & Mediana\\ \midrule
+Original & 91564 & 26.49 & 25.88\\
+Eliminacion & 91187 & 25.87 & 25.86\\
+Winsorizacion & 91564 & 25.92 & 25.88\\
+\bottomrule\end{tabular}\end{center}
+RMSE de MICE (promedio de cinco imputaciones): 4.0677; RMSE de mediana: 4.7039. Se ocultaron 453 valores observados.
+MICE obtuvo menor RMSE que la mediana en esta validación.

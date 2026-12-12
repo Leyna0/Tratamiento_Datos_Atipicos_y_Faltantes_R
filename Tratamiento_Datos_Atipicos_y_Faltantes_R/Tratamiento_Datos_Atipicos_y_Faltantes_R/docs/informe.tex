@@ -1,0 +1,80 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern,geometry,xcolor,graphicx,booktabs,amsmath,hyperref,fancyhdr,listings}
+\geometry{margin=2.5cm}
+\definecolor{azul}{HTML}{4A146E}\definecolor{verde}{HTML}{F26B21}
+\hypersetup{colorlinks=true,linkcolor=azul,urlcolor=azul}
+\pagestyle{fancy}\fancyhf{}\lhead{\small Ciencia de Datos}\rhead{\small Universidad Indoamérica}\cfoot{\thepage}\renewcommand{\headrule}{\hbox to\headwidth{\color{verde}\leaders\hrule height 0.8pt\hfill}}\setlength{\headheight}{15pt}
+\usepackage{setspace,tabularx,microtype,float}\usepackage{colortbl}\definecolor{tablePurple}{HTML}{E3DCE8}\setstretch{1.25}
+\usepackage{titlesec}\titleformat{\section}{\Large\bfseries\color{azul}}{\thesection.}{.5em}{}\titleformat{\subsection}{\large\bfseries\color{azul}}{\thesubsection}{.5em}{}
+\lstset{language=R,basicstyle=\ttfamily\small,breaklines=true,frame=single,rulecolor=\color{verde},keywordstyle=\color{azul}\bfseries,showstringspaces=false}
+\newcommand{\figura}[2]{\begin{figure}[H]\centering\includegraphics[width=.85\linewidth,height=6.5cm,keepaspectratio]{figuras/#1.png}\caption{#2}\end{figure}}
+\newcommand{\evidencia}[2]{\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{evidencias/#1.png}\caption{#2. Captura real de RStudio proporcionada por la estudiante.}\end{figure}}
+\begin{document}
+\begin{titlepage}\centering\thispagestyle{empty}\IfFileExists{logo.png}{\includegraphics[width=3cm]{logo.png}\par\vspace{.5cm}}{}
+{\Large\bfseries\color{azul} UNIVERSIDAD INDOAMÉRICA\par}\vspace{.5cm}
+{\large Ingeniería en Tecnologías de la Información\par}\vspace{2cm}
+{\color{verde}\rule{\linewidth}{2pt}}\par\vspace{.6cm}
+{\Huge\bfseries\color{azul} Tratamiento de datos atípicos y valores faltantes en R\par}\vspace{.5cm}
+{\Large Informe técnico de práctica y trabajo autónomo\par}\vspace{.5cm}{\color{verde}\rule{\linewidth}{2pt}}\par\vspace{1.5cm}
+\begin{tabular}{rl} Estudiante:& Leyna Pérez\\ Asignatura:& Ciencia de Datos\\ Docente:& Tonysé De La Rosa Martín\\ Fecha:& 11 de diciembre de 2026\end{tabular}
+\vfill Quito -- Ecuador\par 2026\end{titlepage}
+\tableofcontents\newpage
+\section{Introducción}
+La calidad de los datos influye directamente en la confiabilidad de los análisis estadísticos. Las fallas de transmisión pueden provocar ausencias y mediciones extremas que alteran las estimaciones de tendencia central y dispersión. Esta práctica desarrolla un flujo reproducible de diagnóstico, tratamiento e imputación con R, siguiendo la guía de Ciencia de Datos de la Universidad Indoamérica. Se estudia un conjunto financiero simulado y un caso de sensores ambientales de Tungurahua.
+
+\textbf{Alcance y estado:} se empleó un conjunto sintético de 100 000 registros por minuto, dado que la guía no adjunta mediciones originales. La estudiante ejecutó el script en RStudio y proporcionó las tablas CSV, los gráficos originales de R y ocho capturas de pantalla. Los resultados de este informe corresponden a dicha ejecución. No representan mediciones ambientales reales.
+\section{Objetivos}
+\subsection{General} Aplicar técnicas estadísticas de auditoría, detección de atípicos e imputación multivariada para mejorar la calidad de grandes volúmenes de datos.
+\subsection{Específicos}
+\begin{itemize}\item Identificar el porcentaje y los mecanismos de ausencia mediante diagnóstico visual y pruebas estadísticas.\item Comparar IQR, MAD, eliminación y winsorización sobre las variables analizadas.\item Implementar k-NN y MICE con PMM y evaluar el desempeño de imputación mediante RMSE.\end{itemize}
+\section{Fundamentos y herramientas}
+\begin{tabular}{p{.24\linewidth}p{.66\linewidth}}\toprule\rowcolor{tablePurple} Paquete & Función en el script\\\midrule data.table & Manipulación eficiente, lectura y exportación de CSV.\\ naniar & Resúmenes de ausencias, mapas y prueba MCAR de Little.\\ VIM & Imputación por vecinos cercanos.\\ mice & Imputación por ecuaciones encadenadas con PMM.\\ ggplot2 & Gráficos comparativos de distribución y errores.\\\bottomrule\end{tabular}
+\subsection{Mecanismos de ausencia} MCAR significa que la ausencia es independiente de los datos observados y no observados. MAR permite dependencia de variables observadas. MNAR implica dependencia de información no observada. Una prueba que rechaza MCAR no distingue por sí sola MAR de MNAR.
+\subsection{Detección e imputación} El rango intercuartílico es $IQR=Q_3-Q_1$. Los límites de Tukey son $Q_1-1.5IQR$ y $Q_3+1.5IQR$. El método MAD usa la mediana $\tilde{x}$ y la desviación absoluta mediana sin escalado:
+\[ MAD=\operatorname{mediana}(|x_i-\tilde{x}|),\qquad Z_i^*=0.67448975\frac{x_i-\tilde{x}}{MAD}.\]
+Se considera atípico un registro con $|Z_i^*|>3.5$. Winsorizar limita los valores extremos sin eliminar filas. PMM selecciona donantes observados con predicciones próximas a la del valor faltante. k-NN usa observaciones cercanas según las variables disponibles; VIM normaliza las distancias numéricas.
+\section{Parte A: ejercicios dirigidos}
+\subsection{Diagnóstico de ausencias} El script establece la semilla 42 y genera 100 000 registros con ID, Edad, Ingresos y Score de crédito. Las probabilidades de ausencia configuradas son 2\%, 5\% y 10\%, respectivamente. Se utiliza \texttt{miss\_var\_summary()} sobre todos los registros y \texttt{vis\_miss()} sobre 1000 filas para facilitar la visualización.
+\begin{center}\begin{tabular}{lrr}\toprule\rowcolor{tablePurple} Variable & Faltantes & Porcentaje\\\midrule ID & 0 & 0,000\%\\ Edad & 2032 & 2,032\%\\ Ingresos & 5098 & 5,098\%\\ Score de crédito & 10097 & 10,097\%\\\bottomrule\end{tabular}\end{center}
+\figura{A1_faltantes}{Mapa de ausencias del conjunto financiero.}
+\evidencia{02_diagnostico_faltantes}{Diagnóstico de valores faltantes en los ejercicios A y B}
+\subsection{Tratamiento IQR} Se seleccionan 50 ingresos no faltantes y se multiplican por 100 para simular errores. La función \texttt{get\_iqr\_bounds()} calcula los límites. Se crea Ingresos\_Clean conservando la variable original y las ausencias. Se exportan límites, número de atípicos y estadísticas de ambas distribuciones. Los límites IQR fueron $-1975$ y $7425$; se detectaron 50 atípicos. Se conservaron 94 902 ingresos observados y la mediana de 2700.
+\begin{center}\begin{tabular}{lrrr}\toprule\rowcolor{tablePurple} Método & Media & Mediana & Desv. est.\\\midrule Original & 2865,651 & 2700 & 7075,890\\ Winsorizado & 2723,517 & 2700 & 1331,195\\\bottomrule\end{tabular}\end{center}
+\evidencia{03_tratamiento_IQR}{Límites IQR y comparación de ingresos}
+\subsection{Imputación k-NN y MICE} Sobre una muestra de 2000 filas se ejecuta k-NN con cinco vecinos y MICE con PMM, una imputación y semilla 123, como indica la guía. Se excluye ID y el ingreso original para evitar redundancia. Se comparan los promedios observados e imputados. Una media similar no demuestra que la imputación sea exacta.
+\begin{center}\begin{tabular}{lr}\toprule\rowcolor{tablePurple} Método & Media de ingresos\\\midrule Observado & 2745,6031\\ k-NN & 2739,0375\\ MICE & 2738,5875\\\bottomrule\end{tabular}\end{center}
+\evidencia{04_imputacion_KNN_MICE}{Comparación de imputaciones y diagnóstico posterior de sensores}
+\section{Parte B: trabajo autónomo}
+\subsection{Construcción y carga de datos} El CSV simulado contiene 100 000 registros con fecha y cuatro variables ambientales. Se modela temperatura con un ciclo diario y ruido; humedad, PM2.5 y CO2 guardan relaciones estadísticas simuladas. Se introducen 350 perturbaciones positivas en PM2.5 antes de generar ausencias. La probabilidad de ausencia de PM2.5 depende de la temperatura mediante una función logística; humedad y CO2 presentan ausencias aleatorias. El CSV incluido se generó con Python y semilla 2026; si falta, el script ofrece una simulación equivalente en R, no idéntica fila por fila.
+\begin{center}\begin{tabular}{lrr}\toprule\rowcolor{tablePurple} Variable & Faltantes & Porcentaje\\\midrule Temperatura & 0 & 0,000\%\\ Humedad & 5080 & 5,080\%\\ PM2.5 & 8436 & 8,436\%\\ CO2 & 3974 & 3,974\%\\\bottomrule\end{tabular}\end{center}
+\subsection{Auditoría MCAR/MAR} El script aplica Little sobre una muestra de hasta 5000 filas, con $H_0$: MCAR y $\alpha=0.05$. También ajusta una regresión logística de la ausencia de PM2.5 en función de temperatura. En la ejecución de R, el coeficiente de temperatura fue 0,2401 ($p<0.001$); por cada grado adicional las odds de ausencia aumentan aproximadamente 27,1\%. Esto aporta evidencia contra MCAR para PM2.5 y es coherente con el diseño MAR. No demuestra MAR en datos reales. La prueba de Little obtuvo $\chi^2=254,0483$, 15 grados de libertad y siete patrones de ausencia ($p<0,001$). Los CSV reportan cero para los valores p por precisión numérica; ello no significa una probabilidad exactamente nula. Se rechaza MCAR. El modelo logístico presentó error estándar 0,003641 y estadístico $z=65,9443$ para temperatura.
+\figura{B1_mapa}{Patrones de ausencia en sensores.}\figura{B1_porcentaje}{Porcentaje de faltantes por variable.}\evidencia{05_prueba_MCAR_MAR}{Prueba de Little y regresión logística}
+\subsection{Tratamiento MAD y comparación} En la ejecución de R, la mediana fue 25,8841 y MAD 3,0892. Los límites fueron 9,8537 y 41,9145. Se identificaron 377 observaciones atípicas, incluyendo posibles valores naturales extremos. La comparación usa solo valores observados para las estadísticas; no se eliminan los NA en la estrategia de eliminación de atípicos.
+\begin{center}\begin{tabular}{lrrrr}\toprule\rowcolor{tablePurple} Método & Filas & Media & Mediana & Desv. est.\\\midrule Original & 100000 & 26,490 & 25,884 & 11,652\\ Eliminación & 99623 & 25,867 & 25,862 & 4,563\\ Winsorización & 100000 & 25,925 & 25,884 & 4,668\\\bottomrule\end{tabular}\end{center}
+La winsorización conserva la continuidad temporal y reduce la influencia de los extremos. La eliminación reduce ligeramente más la dispersión pero pierde 377 registros. Se selecciona winsorización para la etapa de imputación; en sensores reales conviene verificar si los extremos representan episodios ambientales auténticos antes de modificarlos.
+\figura{B2_boxplot}{Distribución de PM2.5 antes y después del tratamiento.}\figura{B2_tendencia}{Comparación de media y mediana.}\evidencia{06_tratamiento_MAD}{Límites MAD, métricas y diagrama de cajas}
+\subsection{Imputación y evaluación} Se toma una muestra aleatoria de 5000 registros winsorizados. MICE usa cinco cadenas de imputación y cinco iteraciones con PMM. Se exporta el primer conjunto completo y se verifica que no haya ausencias. Para validar se oculta aleatoriamente el 10\% de los valores observados de PM2.5 de la muestra original, se guardan fuera del modelo y se ajusta nuevamente MICE. Se calcula el error de cada conjunto imputado y del promedio de las cinco predicciones. Se compara con la mediana de los datos disponibles:
+\[RMSE=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2}.\]
+Un RMSE menor indica mejor precisión en esta muestra. La evaluación corresponde a valores tratados por winsorización, no a la verdad de los sensores reales ni a todas las ausencias MAR. La muestra imputada de 5000 filas presentó cero faltantes en las cuatro variables. Se ocultaron 453 valores observados para la validación. Los resultados fueron:
+\begin{center}\begin{tabular}{lr}\toprule\rowcolor{tablePurple} Método & RMSE ($\mu$g/m$^3$)\\\midrule MICE 1 & 4,7783\\ MICE 2 & 5,1846\\ MICE 3 & 5,2620\\ MICE 4 & 5,1010\\ MICE 5 & 5,2356\\ Promedio de predicciones MICE & 4,0677\\ Mediana & 4,7039\\\bottomrule\end{tabular}\end{center}
+El promedio de las cinco predicciones redujo el RMSE aproximadamente un 13,5\% frente a la mediana. Ninguna de las cinco imputaciones individuales superó a la mediana en esta muestra; la mejora corresponde a la agregación de predicciones. Este resultado no garantiza el mismo desempeño sobre otros conjuntos.
+\figura{B3_mapa_final}{Mapa posterior a la imputación.}\figura{B3_RMSE}{Comparación de errores de imputación.}\figura{B3_prediccion}{Valores observados frente a predicciones.}
+\evidencia{07_evaluacion_RMSE}{Evaluación del error de imputación}
+\section{Reto complementario de la presentación}
+Se incluye la simulación de 500 000 transacciones financieras. Se realiza auditoría de faltantes, mapa de una muestra de 1000 filas, winsorización IQR del monto y k-NN sobre una muestra de 2000 registros. Se exporta la correlación Edad--Ingresos antes y después para comprobar su variación; no se presume que permanezca idéntica. El muestreo limita el coste computacional. Se obtuvieron 25 000 ingresos faltantes (5\%), 10 000 edades faltantes (2\%) y ningún monto faltante. La correlación Edad--Ingresos pasó de 0,00556 a 0,00220 en la muestra, permaneciendo cercana a cero.
+\figura{C1_faltantes}{Mapa de ausencias del reto de 500 000 transacciones.}
+\evidencia{08_reto_complementario}{Resultados del reto complementario}
+\section{Guía de ejecución y evidencias}
+\begin{enumerate}\item Descomprimir el proyecto y abrir RStudio.\item Abrir \texttt{practica.R} y establecer la carpeta del proyecto como directorio de trabajo (Session, Set Working Directory, To Source File Location).\item Ejecutar \texttt{source("practica.R")} en la consola. El script instala los paquetes faltantes y requiere conexión para ello.\item Revisar las carpetas datos, resultados y figuras. Los archivos CSV contienen las tablas; los PNG son gráficos generados por R.\item Compilar nuevamente este informe en LaTeX, conservando las rutas relativas. El fragmento de resultados se incorpora automáticamente si existe.\end{enumerate}
+\evidencia{01_ejecucion_scripting}{Ejecución del script y mensaje de finalización}
+\section{Conclusiones}
+El diagnóstico del conjunto sintético identifica una relación entre la ausencia de PM2.5 y la temperatura, compatible con MAR. El tratamiento MAD reduce considerablemente la dispersión; la winsorización conserva el número de registros y la mediana. La ejecución permitió comparar k-NN y MICE y evaluar PMM sin utilizar los valores ocultos en el ajuste. En los 453 valores de validación, el promedio de predicciones MICE obtuvo un RMSE de 4,0677 frente a 4,7039 de la mediana. Las cinco imputaciones individuales tuvieron errores superiores al de la mediana. La muestra completada de 5000 filas no presentó ausencias. El estudio es reproducible y sus conclusiones no deben extrapolarse directamente a mediciones ambientales reales.
+\section*{Referencias}\addcontentsline{toc}{section}{Referencias}
+De La Rosa Martín, T. (s. f.). \textit{Guía práctica y trabajo autónomo: Identificación y tratamiento de datos atípicos y valores faltantes en grandes volúmenes de datos en R}. Universidad Indoamérica.\par\medskip
+Universidad Indoamérica. (s. f.). \textit{Tratamiento de datos atípicos y faltantes en R} [Presentación de diapositivas].\par\medskip
+\section*{Declaración de uso de inteligencia artificial}
+Se utilizó ChatGPT (OpenAI) para elaborar el script, simular el conjunto de datos y estructurar el informe en LaTeX. Los gráficos y las capturas incorporados corresponden a la ejecución de RStudio realizada por la estudiante.
+\end{document}

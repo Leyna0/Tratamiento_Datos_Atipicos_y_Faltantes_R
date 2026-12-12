@@ -1,0 +1,12 @@
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.aux
+*.log
+*.toc
+*.out
+*.synctex.gz
+/figuras/
+/resultados/B3_muestra_imputada.csv
+/resultados/B3_validacion.csv
